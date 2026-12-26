@@ -108,6 +108,17 @@ Weiter unten: sieben Experimente (**🔬 E1 bis E7**), der Abschnitt **🔐 Kapp
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wie-viel-median-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Einige Sendungen bleiben liegen und kommen viel zu spät. Der **Durchschnitt** lässt sich von ihnen mitziehen, der **Median** (der mittlere Wert) kaum, dafür schwankt er ohne Ausreißer bei glockenförmiger Streuung stärker. Dazwischen liegen Kompromisse: die Ränder **abschneiden**, weit entfernte Werte **dämpfen** (Huber) oder aus allen Zweiergruppen Durchschnitte bilden und davon den mittleren nehmen (Hodges–Lehmann). Jeder verträgt nur einen bestimmten Anteil liegengebliebener Sendungen. Sind die Ausreißer sehr weit weg, geben Abschneiden und Paare bei zu großem Anteil sprunghaft nach, Huber und Median rücken allmählich. Die Demo lässt Sie Anteil und Abstand der Ausreißer wählen. Die Daten sind am Rechner erzeugt.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/wie-viel-median-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktionieren die Schätzer", expanded=True):
     st.markdown(
         r"""
@@ -475,19 +486,28 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wie-viel-median-erklaert.json, nicht von Hand ändern)
     st.markdown(
         r"""
-**Lesehilfe.** Gegeben ist eine Stichprobe $x_1, \dots, x_n$ von Lieferzeit-Abweichungen (Stunden gegenüber Plan), darunter $m = \lfloor \varepsilon n + 1/2 \rfloor$ Ausfälle. Gesucht ist ein Schätzer $T(x)$ der Lage des Kerns.
+**Lesehilfe.** Gegeben ist eine Stichprobe von $n$ Lieferzeit-Abweichungen, darunter $m$ Ausfälle im Abstand $d$. Gesucht ist eine Zahl $T(x)$, die die Lage der normalen Sendungen trifft.
 
 | Symbol | Bedeutung |
 |---|---|
 | $x_{(1)} \le \dots \le x_{(n)}$ | die sortierte Stichprobe |
-| $\varepsilon$, $d$ | Anteil und Abstand der Ausfälle |
-| $\alpha$, $k$ | Trimm-/Winsor-Anteil je Seite und die Zahl abgeschnittener Werte |
-| $s$ | Skala (MAD/0,6745 oder bekannt) |
+| $\varepsilon$, $d$ | Anteil der Ausfälle und ihr Abstand |
+| $\alpha$, $k$ | Anteil und Zahl der je Seite abgeschnittenen Werte |
+| $s$ | Skala (aus dem MAD oder bekannt) |
 | $c$, $\psi_c$ | Huber-Schranke und Huber-Funktion |
-| $\lambda$, $\delta$ | Catoni-Gewicht und -Niveau |
+| $\lambda$, $\delta$ | Gewicht und Niveau bei Catoni |
 | $C$, $\varepsilon_{\mathrm{DP}}$ | Kappungsgrenze und Datenschutz-Budget |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/wie-viel-median-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
+    st.markdown(
+        r"""
+**Aufgabe.** Gegeben ist eine Stichprobe $x_1, \dots, x_n$ von Lieferzeit-Abweichungen (Stunden gegenüber Plan), darunter $m = \lfloor \varepsilon n + 1/2 \rfloor$ Ausfälle. Gesucht ist ein Schätzer $T(x)$ der Lage des Kerns.
 
 **Abgeschnittene Werte.** Mit einer Toleranz gegen Gleitkomma-Kanten:
 
