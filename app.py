@@ -115,7 +115,7 @@ with st.expander("So funktionieren die Schätzer", expanded=True):
 2. **Getrimmtes Mittel:** Sortieren, an beiden Enden $k = \lfloor \alpha n \rfloor$ Werte wegwerfen, den Rest mitteln. **Winsorisiertes Mittel:** statt wegwerfen die Randwerte durch den nächsten behaltenen ersetzen. Beide haben eine **Treppe** in $\alpha$ (E6).
 3. **Huber:** wie das Mittel, aber ein Wert, der mehr als $c$ Skaleneinheiten vom Schätzer entfernt liegt, zieht nur noch mit begrenzter Kraft ($\psi_c$ kappt den Rest). Die Skala kommt aus den Daten (MAD) oder ist bekannt.
 4. **Hodges–Lehmann:** der Median aller Paarmittel $(x_i + x_j)/2$ (Walsh-Mittel). Exakt gerechnet, ohne Stichprobe der Paare.
-5. **Catoni:** wie Huber ein $\psi$-Schätzer, mit logarithmisch wachsendem $\psi$ und einem Gewicht $\lambda$ aus Stichprobenumfang und Varianz. Die Definition steht hier **aus dem Gedächtnis**, die Originalarbeit wurde **nicht eingesehen**.
+5. **Catoni:** wie Huber ein $\psi$-Schätzer, mit logarithmisch wachsendem $\psi$ und einem Gewicht $\lambda$ aus Stichprobenumfang und Varianz. $\psi$ und die Wahl des Gewichts folgen Catoni (arXiv 1009.2048); anders als dort ist die Varianz nicht bekannt, sondern wird aus dem MAD geschätzt.
         """
     )
 
@@ -146,7 +146,7 @@ with st.sidebar:
     scale = st.selectbox("Skala für Huber", C.SCALES, key="scale_select",
                          help="MAD: Skala aus den Daten (bei mehr als der Hälfte gleichen Werten 0, dann fällt Huber auf den Median zurück, E6). Bekannt: feste Skala 1.")
     mult = st.select_slider("Catoni-Gewicht λ (Vielfaches der Definition)", C.CATONI_MULT_OPTIONS, key="mult_select", format_func=V.fmt_g,
-                            help="1 = der Wert aus der Definition (aus dem Gedächtnis, Quelle nicht eingesehen). Größere Vielfache machen Catoni robuster (E7).")
+                            help="1 = der Wert aus Catoni, Satz 2.4, mit der aus dem MAD geschätzten Varianz. Größere Vielfache machen Catoni robuster (E7).")
     delta = st.select_slider("Catoni-Niveau δ", C.DELTA_OPTIONS, key="delta_select", format_func=V.fmt_g, help="Geht in die Wahl von λ ein; verlangt n > 2·log(1/δ).")
 
 settings = V.Settings(dist, int(n), int(eps), float(d), side, int(alpha), float(c_huber), scale, float(mult), float(delta), int(st.session_state["seed_input"]))
@@ -321,9 +321,9 @@ st.markdown(f"**Rechnung.** Huber braucht eine Iteration: größte Zahl der Schr
 
 # E7 ---------------------------------------------------------------------------------------------------------------------------------------
 st.subheader("🔬 E7: Catoni und das Gewicht λ")
-st.markdown("Catoni nach der Definition aus dem Gedächtnis (Quelle nicht eingesehen): Mit dem Wert λ × 1 liegt die Verschiebung bei kleinem Abstand nahe beim Mittel (Tabelle, Spalte d = 5) und wächst mit dem Abstand weiter, "
+st.markdown("Catoni mit ψ und Gewicht nach Catoni, Satz 2.4, aber der Varianz aus dem MAD: Mit dem Wert λ × 1 liegt die Verschiebung bei kleinem Abstand nahe beim Mittel (Tabelle, Spalte d = 5) und wächst mit dem Abstand weiter, "
             "aber sehr langsam (asymptotisch logarithmisch) statt proportional; erst ein Vielfaches λ macht ihn robuster, und er bleibt auch dann nicht beschränkt. "
-            "Sein eigentlicher Zweck, ein enges Fehlerquantil bei Niveau δ unter endlicher Varianz, ist hier **nicht gemessen** (das gehört zu Median-of-Means). n = 100, 2000 Läufe je Seed.")
+            "Sein eigentlicher Zweck, ein enges Fehlerquantil bei Niveau δ unter endlicher Varianz (Satz 2.4 setzt sie als bekannt voraus), ist hier **nicht gemessen** (das gehört zu Median-of-Means). n = 100, 2000 Läufe je Seed.")
 ce = R.catoni_part()["efficiency"]
 _fmt_table([{"Schätzer": RB.label(s), "Effizienz": R.catoni_efficiency(s), "Verschiebung (ε = 10 %, d = 5)": R.catoni_shift(s, 0), "Verschiebung (ε = 10 %, d = 1000)": R.catoni_shift(s, 1),
              "Verschiebung (ε = 20 %, d = 1000)": R.catoni_shift(s, 2), "RMSE/Mittel auf t(3)": (R.catoni_t3_ratio(s) if s != "mean" and s != "median" else float("nan"))}
@@ -464,8 +464,8 @@ st.markdown(
 | **Bekannte Verteilungen des Kerns** | Alle Messreihen laufen auf den neun Verteilungen dieser Demo; echte Lieferzeiten können anders aussehen. | – |
 | **Keine Konfidenzintervalle, keine Tests** | Hier steht nur die Lage; Yuen-Test und Zwei-Stichproben-Hodges–Lehmann sind nicht gebaut. | – |
 | **Skala aus dem MAD** | Bei diskreten Daten ist sie oft 0, dann fällt Huber auf den Median zurück (E6). | Nutzer: Skala bekannt wählen |
-| **Catoni nach der Definition aus dem Gedächtnis** | Die Originalarbeit wurde nicht eingesehen; die Garantie bei Niveau δ ist nicht gemessen. | Median-of-Means (Stück der Reihe) |
-| **Durchschlagspunkte nur gemessen** | Die Lage der Klippen (bei ε > α, bei Hodges–Lehmann zwischen 29 und 30 %) ist eine Messung an vier Seeds, kein Satz aus der Literatur. | – |
+| **Catoni mit Varianz aus dem MAD** | Catonis Schranke (Satz 2.4) setzt eine bekannte Varianz voraus, sie ist damit für diesen Schätzer nicht belegt; gemessen ist sie nicht. | Median-of-Means (Stück der Reihe) |
+| **Durchschlagspunkte nur gemessen** | Die Lage der Klippen (bei ε > α, bei Hodges–Lehmann zwischen 29 und 30 %) ist eine Messung an vier Seeds. Bei Hodges–Lehmann passt sie zum Durchschlagspunkt 1 − 1/√2 ≈ 0,293 aus der Literatur (Park, Kim und Wang). | – |
 | **Vier Seeds je Zelle** | Die Streuung der Tabellen ist die zwischen vier festen Seeds, kein Konfidenzintervall. | – |
 | **Privates Mittel: n öffentlich, Ersetzen-Nachbarschaft, öffentliche Grenze** | Ist n geheim, ist C aus den Daten gewählt oder gibt es mehrere Veröffentlichungen, gilt die Garantie nicht (E8d); Gleitkomma und Zufallszahlen sind nicht gehärtet. | – |
 | **Privates Mittel: Daten simuliert** | Aussagen gelten für Lognormal und Pareto dieser Demo, nicht für echte Aufträge. | – |
@@ -513,11 +513,11 @@ gerechnet als gewichtetes Mittel mit Gewichten $w_i = \min(1, c / |r_i|)$, $r_i 
 
 $$T_{\mathrm{HL}} = \operatorname{median}\left\{ \frac{x_i + x_j}{2} : 1 \le i \le j \le n \right\}.$$
 
-**Catoni** (Definition aus dem Gedächtnis, Quelle nicht eingesehen). Für $t \ge 0$ ist $\psi(t) = \log(1 + t + t^2/2)$, für $t < 0$ gilt $\psi(t) = -\psi(-t)$. Der Schätzer ist die Nullstelle
+**Catoni** (arXiv 1009.2048, Gleichung (2.2) und Satz 2.4). Für $t \ge 0$ ist $\psi(t) = \log(1 + t + t^2/2)$, für $t < 0$ gilt $\psi(t) = -\psi(-t)$. Der Schätzer ist die Nullstelle
 
 $$\sum_{i=1}^{n} \psi\big(\alpha_{\mathrm{C}}\,(x_i - \theta)\big) = 0 \quad\text{mit}\quad \alpha_{\mathrm{C}} = \lambda\sqrt{\frac{2L}{n\,v\left(1 + \frac{2L}{n - 2L}\right)}}, \quad L = \log\frac{1}{\delta},$$
 
-wobei $v$ die Varianz ist (hier $s^2$ aus dem MAD) und $\lambda = 1$ den Wert der Definition bedeutet. Es gilt $n > 2L$.
+wobei $v$ die Varianz ist (bei Catoni bekannt, hier $s^2$ aus dem MAD) und $\lambda = 1$ das Gewicht aus Satz 2.4 bedeutet. Es gilt $n > 2L$.
 
 **Effizienz und Verschiebung.** Auf sauberen Normaldaten und bei Ausfällen (Ziel 0):
 
@@ -555,7 +555,13 @@ $$\log \frac{f(y \mid D)}{f(y \mid D')} = \log\frac{b(D')}{b(D)} + \frac{|y - m(
 
 unbeschränkt in $y$ (E8d).
 
-**Literatur.** Keine Quelle wurde gelesen: Hodges–Lehmann, Huber, Catoni (2012) und die Arbeiten zur differentiellen Privatheit sind **nicht eingesehen**. Alle Aussagen dieser Demo beruhen auf eigener Rechnung und auf Messungen; die Schätzer sind gegen
+**Literatur.**
+Huber-Funktion und Lage-M-Schätzer: P. J. Rousseeuw, M. Hubert, *Anomaly Detection by Robust Statistics*, [arXiv 1707.09752](https://arxiv.org/abs/1707.09752) (dort nach Huber, 1964).
+Hodges–Lehmann mit Paaren $i \le j$ und Durchschlagspunkt $1 - 1/\sqrt{2} \approx 0{,}293$: C. Park, H. Kim, M. Wang, *Investigation of finite-sample properties of robust location and scale estimators*, [arXiv 1908.00462](https://arxiv.org/abs/1908.00462).
+Catoni-Schätzer: O. Catoni, *Challenging the empirical mean and empirical variance: a deviation study*, [arXiv 1009.2048](https://arxiv.org/abs/1009.2048).
+Differentielle Privatheit und Laplace-Mechanismus: C. Dwork, A. Roth, *The Algorithmic Foundations of Differential Privacy*, [Autorenfassung](https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf) (Def. 2.4, 3.1, 3.3, Satz 3.6; dort unterscheiden sich benachbarte Datensätze um einen Eintrag, hier ist ein Wert ersetzt).
+
+Die Zahlen dieser Demo beruhen auf eigener Rechnung und auf Messungen; die Schätzer sind gegen
 `scipy` (`trim_mean`, `winsorize`, `brentq`, `minimize_scalar`, `quad`), gegen die Aufzählung aller Paarmittel und aller benachbarten Datensätze geprüft.
         """
     )

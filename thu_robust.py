@@ -3,7 +3,7 @@
 Alle Schätzer arbeiten zeilenweise auf einem Stapel `x` der Form (R, n) und liefern R Werte (ein Vektor der Länge n ist ein Stapel mit einer Zeile; `estimate` und die
 Einzelfunktionen geben dann ein Feld der Länge 1 zurück, die Hilfen `scalar` nehmen das Element). Skala: MAD / 0,6745 (konsistent für die Standardabweichung der Normalverteilung).
 
-Die Catoni-Funktion und die Wahl von α stehen hier nach der Definition, die der Autor aus dem Gedächtnis kennt; die Originalarbeit (Catoni 2012) wurde NICHT eingesehen."""
+Die Catoni-Funktion und die Wahl von α folgen O. Catoni, arXiv 1009.2048 (Gleichung (2.2), Satz 2.4); die dort als bekannt vorausgesetzte Varianz wird hier aus dem MAD geschätzt."""
 
 from __future__ import annotations
 
@@ -119,14 +119,14 @@ def hodges_lehmann(x, budget: int = HL_BUDGET) -> np.ndarray:
 
 
 def catoni_psi(t) -> np.ndarray:
-    """ψ(t) = log(1 + t + t²/2) für t >= 0, antisymmetrisch fortgesetzt (nach der Definition aus dem Gedächtnis, Quelle nicht eingesehen). ψ(1) = log 2,5."""
+    """ψ(t) = log(1 + t + t²/2) für t >= 0, antisymmetrisch fortgesetzt (Catoni, arXiv 1009.2048, Gleichung (2.2), die weiteste zulässige Form). ψ(1) = log 2,5."""
     t = np.asarray(t, dtype=np.float64)
     a = np.abs(t)
     return np.sign(t) * np.log1p(a + a * a / 2.0)
 
 
 def catoni_alpha(n: int, v, delta: float = 0.05) -> np.ndarray:
-    """α = √(2L / (n·v·(1 + 2L/(n − 2L)))) mit L = log(1/δ) und der Varianz v (Skalar oder je Zeile); verlangt n > 2L (Definition aus dem Gedächtnis)."""
+    """α = √(2L / (n·v·(1 + 2L/(n − 2L)))) mit L = log(1/δ) und der Varianz v (Skalar oder je Zeile); verlangt n > 2L (Catoni, Satz 2.4, dort mit bekannter Varianz)."""
     big_l = math.log(1.0 / delta)
     if n <= 2.0 * big_l:
         raise ValueError(f"n muss größer als 2·log(1/δ) = {2 * big_l:.2f} sein")
